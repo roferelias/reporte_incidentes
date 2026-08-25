@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cambiar Contraseña - Sistema de Incidencias</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="login-page">
+      <div class="login-container">
+        <div class="login-logo">
+          <h1>Cambiar Contraseña</h1>
+          <p>Es tu primer ingreso al sistema. Por seguridad, elegí una contraseña nueva.</p>
+        </div>
+
+        <div id="cambiarError" class="login-error"></div>
+
+        <form id="cambiarForm" class="login-form">
+          <div class="form-group">
+            <label for="password_actual">Contraseña actual (temporal)</label>
+            <input
+              type="password"
+              id="password_actual"
+              placeholder="La contraseña temporal que te dieron"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password_nuevo">Contraseña nueva</label>
+            <input
+              type="password"
+              id="password_nuevo"
+              placeholder="Mínimo 6 caracteres"
+              required
+              minlength="6"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password_confirmar">Confirmar contraseña nueva</label>
+            <input
+              type="password"
+              id="password_confirmar"
+              placeholder="Repetí la contraseña nueva"
+              required
+              minlength="6"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 10px"
+          >
+            Cambiar contraseña
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script src="/static/js/cambiar-contrasena.js"></script>
+  </body>
+</html>

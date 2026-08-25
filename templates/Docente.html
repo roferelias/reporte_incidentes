@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estudiante - Sistema de Incidencias</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+    <script src="/static/js/login.js"></script>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="navbar-brand"><span>📋</span> SistemaIncidencias</div>
+      <div class="navbar-user">
+        <div class="user-info">
+          <p>DOCENTE</p>
+          <strong id="userName">Cargando...</strong>
+        </div>
+        <button class="btn-logout" onclick="DocenteUI.logout()">
+          Cerrar Sesión
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <ul class="sidebar-menu">
+          <li>
+            <a
+              href="#"
+              onclick="DocenteUI.goto('dashboard')"
+              data-page="dashboard"
+              >📊 Dashboard</a
+            >
+          </li>
+          <li>
+            <a href="#" onclick="DocenteUI.goto('perfil')" data-page="perfil"
+              >👤 Mi Perfil</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="DocenteUI.goto('reportar')"
+              data-page="reportar"
+              >➕ Reportar</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="DocenteUI.goto('misReportes')"
+              data-page="misReportes"
+              >📋 Mis Reportes</a
+            >
+          </li>
+        </ul>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="content">
+        <!-- DASHBOARD -->
+        <div id="dashboard-page">
+          <div class="card">
+            <div class="card-header">
+              <h2>Bienvenido, <span id="welcomeName"></span>!</h2>
+              <p>Aquí puedes gestionar tus reportes de incidencias</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h3>Reportes Pendientes</h3>
+              <div class="number" id="statPending">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>En Revisión</h3>
+              <div class="number" id="statReview">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>Resueltos</h3>
+              <div class="number" id="statResolved">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PERFIL -->
+        <div id="perfil-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Mi Perfil</h2>
+            </div>
+            <div id="perfilForm" style="max-width: 500px"></div>
+          </div>
+        </div>
+
+        <!-- REPORTAR -->
+        <div id="reportar-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Reportar Nueva Incidencia</h2>
+            </div>
+
+            <form id="reportarForm">
+              <div class="form-group">
+                <label>Tipo de Incidencia</label>
+                <select id="tipoIncidencia" required>
+                  <option value="">-- Selecciona tipo --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Ubicación (Opcional)</label>
+                <select id="ubicacion">
+                  <option value="">-- Selecciona ubicación --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Descripción</label>
+                <textarea
+                  id="descripcion"
+                  placeholder="Describe tu problema..."
+                  required
+                ></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                Enviar Reporte
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- MIS REPORTES -->
+        <div id="misReportes-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Mis Reportes</h2>
+            </div>
+
+            <table class="table" id="reportesTable" style="display: none">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tipo</th>
+                  <th>Descripción</th>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="reportesTbody"></tbody>
+            </table>
+
+            <p
+              id="sinReportes"
+              style="text-align: center; color: #999; padding: 30px"
+            >
+              No tienes reportes aún
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/js/docente.js"></script>
+  </body>
+</html>

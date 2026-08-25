@@ -1,0 +1,345 @@
+================================================================================
+SISTEMA DE GESTIÓN DE INCIDENCIAS UNIVERSITARIAS
+Base de Datos MySQL/PostgreSQL
+================================================================================
+
+/* ==================== CREAR BASE DE DATOS ==================== */
+
+CREATE DATABASE IF NOT EXISTS sistema_incidencias;
+USE sistema_incidencias;
+
+/* ==================== TABLA: USUARIOS ==================== */
+
+CREATE TABLE usuarios (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  matricula VARCHAR(20) UNIQUE NOT NULL,
+  nombre VARCHAR(100) NOT NULL,
+  apellido VARCHAR(100) NOT NULL,
+  email VARCHAR(120) UNIQUE NOT NULL,
+  carrera VARCHAR(100),
+  fecha_nacimiento DATE,
+  password VARCHAR(255) NOT NULL,
+  rol ENUM('estudiante', 'docente', 'mantenimiento', 'admin') NOT NULL,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  activo BOOLEAN DEFAULT TRUE,
+  INDEX idx_matricula (matricula),
+  INDEX idx_rol (rol)
+);
+
+/* ==================== TABLA: ÁREAS RESPONSABLES ==================== */
+
+CREATE TABLE areas_responsables (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(150) NOT NULL,
+  correo VARCHAR(120) NOT NULL,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_nombre (nombre)
+);
+
+/* ==================== TABLA: TIPOS DE INCIDENCIA ==================== */
+
+CREATE TABLE tipos_incidencia (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  descripcion TEXT,
+  categoria ENUM('informatica', 'sanitario', 'electricidad') NOT NULL,
+  id_area_responsable INT,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_area_responsable) REFERENCES areas_responsables(id),
+  INDEX idx_categoria (categoria),
+  INDEX idx_nombre (nombre)
+);
+
+/* ==================== TABLA: UBICACIONES (Aulas, Labs, Sanitarios) ==================== */
+
+CREATE TABLE ubicaciones (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(150) NOT NULL,
+  tipo ENUM('aula', 'laboratorio', 'sanitario') NOT NULL,
+  piso INT NOT NULL,
+  capacidad INT,
+  cantidad_pcs INT DEFAULT 0,
+  cantidad_luces INT DEFAULT 0,
+  cantidad_proyectores INT DEFAULT 0,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_tipo (tipo),
+  INDEX idx_piso (piso),
+  INDEX idx_nombre (nombre)
+);
+
+/* ==================== TABLA: INCIDENCIAS (Reportes) ==================== */
+
+CREATE TABLE incidencias (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_usuario INT NOT NULL,
+  id_tipo INT NOT NULL,
+  id_ubicacion INT,
+  descripcion TEXT NOT NULL,
+  estado ENUM('pendiente', 'en_revision', 'resuelto') DEFAULT 'pendiente',
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_solucion DATETIME,
+  notas_tecnico TEXT,
+  archivo_evidencia VARCHAR(255),
+  FOREIGN KEY (id_usuario) REFERENCES usuarios(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_tipo) REFERENCES tipos_incidencia(id) ON DELETE RESTRICT,
+  FOREIGN KEY (id_ubicacion) REFERENCES ubicaciones(id) ON DELETE SET NULL,
+  INDEX idx_usuario (id_usuario),
+  INDEX idx_estado (estado),
+  INDEX idx_fecha (fecha_creacion),
+  INDEX idx_tipo (id_tipo)
+);
+
+/* ==================== TABLA: ASIGNACIÓN DE INCIDENCIAS (a técnicos) ==================== */
+
+CREATE TABLE asignaciones_incidencias (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_incidencia INT NOT NULL,
+  id_tecnico INT NOT NULL,
+  id_area_responsable INT NOT NULL,
+  fecha_asignacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  observaciones TEXT,
+  FOREIGN KEY (id_incidencia) REFERENCES incidencias(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_tecnico) REFERENCES usuarios(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_area_responsable) REFERENCES areas_responsables(id) ON DELETE RESTRICT,
+  INDEX idx_incidencia (id_incidencia),
+  INDEX idx_tecnico (id_tecnico),
+  INDEX idx_area (id_area_responsable)
+);
+
+/* ==================== TABLA: HISTORIAL DE INCIDENCIAS ==================== */
+
+CREATE TABLE historial_incidencias (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_incidencia INT NOT NULL,
+  estado_anterior ENUM('pendiente', 'en_revision', 'resuelto'),
+  estado_nuevo ENUM('pendiente', 'en_revision', 'resuelto'),
+  id_usuario_cambio INT,
+  comentario TEXT,
+  fecha_cambio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_incidencia) REFERENCES incidencias(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_usuario_cambio) REFERENCES usuarios(id) ON DELETE SET NULL,
+  INDEX idx_incidencia (id_incidencia),
+  INDEX idx_fecha (fecha_cambio)
+);
+
+/* ==================== INSERTS: USUARIOS ==================== */
+
+INSERT INTO usuarios (matricula, nombre, apellido, email, carrera, fecha_nacimiento, password, rol) VALUES
+('EST001', 'Juan', 'García', 'juan@universidad.edu', 'Ingeniería en Sistemas', '2002-03-15', 'estudiante123', 'estudiante'),
+('EST002', 'María', 'Rodríguez', 'maria@universidad.edu', 'Ingeniería en Sistemas', '2003-05-20', 'estudiante123', 'estudiante'),
+('EST003', 'Carlos', 'López', 'carlos@universidad.edu', 'Administración', '2002-07-10', 'estudiante123', 'estudiante'),
+('DOC001', 'Dr. Pedro', 'Sánchez', 'pedro@universidad.edu', 'Docente', '1985-06-20', 'docente123', 'docente'),
+('DOC002', 'Dra. Ana', 'Martínez', 'ana@universidad.edu', 'Docente', '1988-09-15', 'docente123', 'docente'),
+('MANT001', 'Luis', 'Pérez', 'luis@universidad.edu', 'Mantenimiento', '1990-12-10', 'mant123', 'mantenimiento'),
+('MANT002', 'Jorge', 'Díaz', 'jorge@universidad.edu', 'Mantenimiento', '1992-01-05', 'mant123', 'mantenimiento'),
+('ADM001', 'Admin', 'Sistema', 'admin@universidad.edu', 'Administración', '1980-01-01', 'admin123', 'admin');
+
+/* ==================== INSERTS: ÁREAS RESPONSABLES ==================== */
+
+INSERT INTO areas_responsables (nombre, correo) VALUES
+('Área de Informática', 'informatica@universidad.edu'),
+('Área de Mantenimiento', 'mantenimiento@universidad.edu'),
+('Área de Electricidad', 'electricidad@universidad.edu'),
+('Área de Sanitarios', 'sanitarios@universidad.edu');
+
+/* ==================== INSERTS: TIPOS DE INCIDENCIA ==================== */
+
+INSERT INTO tipos_incidencia (nombre, descripcion, categoria, id_area_responsable) VALUES
+('PC no arranca', 'La computadora no enciende', 'informatica', 1),
+('Sin conexión de internet', 'No hay conexión a la red', 'informatica', 1),
+('Proyector no funciona', 'El proyector no enciende o no proyecta', 'informatica', 1),
+('Monitor dañado', 'Monitor sin imagen o con fallas', 'informatica', 1),
+('Teclado/Ratón defectuoso', 'Periféricos no funcionan correctamente', 'informatica', 1),
+('Sanitario roto', 'Problemas en los sanitarios (inodoro, lavatorio)', 'sanitario', 4),
+('Grifo con fugas', 'Fugas de agua en grifos', 'sanitario', 4),
+('Falta de papel higiénico', 'Falta de suministros en sanitarios', 'sanitario', 4),
+('Sin electricidad', 'Apagón o falta de luz en aula/laboratorio', 'electricidad', 3),
+('Fluorescentes apagados', 'Luces fluorescentes fuera de servicio', 'electricidad', 3),
+('Problemas de iluminación', 'Iluminación insuficiente o defectuosa', 'electricidad', 3),
+('Enchufe dañado', 'Enchufe no funciona o está en mal estado', 'electricidad', 3);
+
+/* ==================== INSERTS: UBICACIONES (AULAS) ==================== */
+
+INSERT INTO ubicaciones (nombre, tipo, piso, capacidad, cantidad_pcs, cantidad_luces, cantidad_proyectores) VALUES
+('Aula 101', 'aula', 1, 40, 15, 8, 2),
+('Aula 102', 'aula', 1, 40, 0, 8, 1),
+('Aula 103', 'aula', 1, 35, 12, 8, 1),
+('Aula 201', 'aula', 2, 45, 20, 10, 2),
+('Aula 202', 'aula', 2, 40, 15, 8, 1),
+('Aula 301', 'aula', 3, 50, 25, 10, 2),
+('Laboratorio de Informática', 'laboratorio', 1, 30, 28, 12, 2),
+('Laboratorio de Sistemas', 'laboratorio', 2, 25, 24, 10, 1),
+('Laboratorio de Redes', 'laboratorio', 2, 20, 20, 8, 1);
+
+/* ==================== INSERTS: UBICACIONES (SANITARIOS) ==================== */
+
+INSERT INTO ubicaciones (nombre, tipo, piso) VALUES
+('Sanitario Piso 1', 'sanitario', 1),
+('Sanitario Piso 2', 'sanitario', 2),
+('Sanitario Piso 3', 'sanitario', 3);
+
+/* ==================== INSERTS: INCIDENCIAS (Ejemplos) ==================== */
+
+INSERT INTO incidencias (id_usuario, id_tipo, id_ubicacion, descripcion, estado, fecha_creacion, fecha_solucion) VALUES
+(1, 1, 1, 'Una de las computadoras del aula 101 no enciende', 'resuelto', '2026-03-10 10:30:00', '2026-03-10 14:30:00'),
+(2, 3, 1, 'El proyector del aula 101 no funciona correctamente', 'en_revision', '2026-03-12 11:00:00', NULL),
+(3, 9, 2, 'No hay luz en el aula 102', 'pendiente', '2026-03-14 09:15:00', NULL),
+(4, 6, 10, 'Sanitario roto en el piso 2', 'en_revision', '2026-03-13 15:45:00', NULL),
+(1, 2, 7, 'Sin conexión a internet en el laboratorio', 'resuelto', '2026-03-11 08:20:00', '2026-03-11 10:00:00'),
+(2, 10, 1, 'Fluorescentes apagados en aula 101', 'pendiente', '2026-03-15 12:30:00', NULL);
+
+================================================================================
+RELACIONES Y ESTRUCTURA
+================================================================================
+
+TABLA USUARIOS
+- PK: id
+- FK: Ninguna (es tabla raíz)
+- Campos clave: matricula (UNIQUE), rol, email (UNIQUE)
+
+TABLA ÁREAS_RESPONSABLES
+- PK: id
+- FK: Ninguna (es tabla raíz)
+- Campos clave: nombre, correo
+
+TABLA TIPOS_INCIDENCIA
+- PK: id
+- FK: id_area_responsable → areas_responsables(id)
+- Campos clave: nombre, categoria
+
+TABLA UBICACIONES
+- PK: id
+- FK: Ninguna (es tabla raíz)
+- Campos clave: nombre, tipo, piso
+
+TABLA INCIDENCIAS (Principal)
+- PK: id
+- FK: id_usuario → usuarios(id)
+- FK: id_tipo → tipos_incidencia(id)
+- FK: id_ubicacion → ubicaciones(id)
+- Campos clave: estado, fecha_creacion, fecha_solucion
+
+TABLA ASIGNACIONES_INCIDENCIAS
+- PK: id
+- FK: id_incidencia → incidencias(id)
+- FK: id_tecnico → usuarios(id) [técnico/mantenimiento]
+- FK: id_area_responsable → areas_responsables(id)
+- Campos clave: fecha_asignacion
+
+TABLA HISTORIAL_INCIDENCIAS
+- PK: id
+- FK: id_incidencia → incidencias(id)
+- FK: id_usuario_cambio → usuarios(id)
+- Campos clave: estado_anterior, estado_nuevo, fecha_cambio
+
+================================================================================
+ÍNDICES CREADOS
+================================================================================
+
+usuarios: idx_matricula, idx_rol
+tipos_incidencia: idx_categoria, idx_nombre
+ubicaciones: idx_tipo, idx_piso, idx_nombre
+incidencias: idx_usuario, idx_estado, idx_fecha, idx_tipo
+asignaciones_incidencias: idx_incidencia, idx_tecnico, idx_area
+historial_incidencias: idx_incidencia, idx_fecha
+
+================================================================================
+ENUMS DISPONIBLES
+================================================================================
+
+usuarios.rol: 'estudiante', 'docente', 'mantenimiento', 'admin'
+
+ubicaciones.tipo: 'aula', 'laboratorio', 'sanitario'
+
+tipos_incidencia.categoria: 'informatica', 'sanitario', 'electricidad'
+
+incidencias.estado: 'pendiente', 'en_revision', 'resuelto'
+
+historial_incidencias.estado_anterior: 'pendiente', 'en_revision', 'resuelto'
+historial_incidencias.estado_nuevo: 'pendiente', 'en_revision', 'resuelto'
+
+================================================================================
+CONSULTAS ÚTILES
+================================================================================
+
+-- Ver todas las incidencias de un usuario
+SELECT i.*, t.nombre as tipo, u.nombre as usuario, ub.nombre as ubicacion
+FROM incidencias i
+JOIN tipos_incidencia t ON i.id_tipo = t.id
+JOIN usuarios u ON i.id_usuario = u.id
+LEFT JOIN ubicaciones ub ON i.id_ubicacion = ub.id
+WHERE i.id_usuario = 1;
+
+-- Ver incidencias pendientes por estado
+SELECT COUNT(*) as total, estado
+FROM incidencias
+GROUP BY estado;
+
+-- Ver incidencias por área responsable
+SELECT ar.nombre, COUNT(i.id) as total_incidencias
+FROM incidencias i
+JOIN tipos_incidencia t ON i.id_tipo = t.id
+JOIN areas_responsables ar ON t.id_area_responsable = ar.id
+GROUP BY ar.id, ar.nombre;
+
+-- Ver historial de una incidencia
+SELECT h.*, u.nombre as usuario
+FROM historial_incidencias h
+LEFT JOIN usuarios u ON h.id_usuario_cambio = u.id
+WHERE h.id_incidencia = 1
+ORDER BY h.fecha_cambio DESC;
+
+-- Ver incidencias sin resolver en el último mes
+SELECT i.*, t.nombre as tipo, u.nombre as usuario
+FROM incidencias i
+JOIN tipos_incidencia t ON i.id_tipo = t.id
+JOIN usuarios u ON i.id_usuario = u.id
+WHERE i.estado != 'resuelto'
+AND i.fecha_creacion >= DATE_SUB(NOW(), INTERVAL 1 MONTH)
+ORDER BY i.fecha_creacion DESC;
+
+================================================================================
+RELACIONES ENTRE TABLAS
+================================================================================
+
+USUARIO → INCIDENCIA
+Un usuario puede reportar múltiples incidencias.
+Una incidencia pertenece a un único usuario.
+Relación: 1:N (uno a muchos)
+
+TIPO_INCIDENCIA → INCIDENCIA
+Un tipo puede tener múltiples incidencias.
+Una incidencia es de un único tipo.
+Relación: 1:N (uno a muchos)
+
+ÁREA_RESPONSABLE → TIPO_INCIDENCIA
+Un área es responsable de múltiples tipos.
+Un tipo es responsabilidad de un área.
+Relación: 1:N (uno a muchos)
+
+UBICACIÓN → INCIDENCIA
+Una ubicación puede tener múltiples incidencias.
+Una incidencia está en una única ubicación.
+Relación: 1:N (uno a muchos)
+
+USUARIO (técnico) ← ASIGNACIÓN → INCIDENCIA
+Un técnico puede tener múltiples asignaciones.
+Una incidencia puede asignarse a múltiples técnicos.
+Relación: N:N (muchos a muchos) a través de ASIGNACIONES_INCIDENCIAS
+
+================================================================================
+NOTAS IMPORTANTES
+================================================================================
+
+1. Los passwords deben ser hasheados en producción (usar bcrypt, Argon2, etc)
+2. Se debe implementar auditoría de cambios en la tabla historial_incidencias
+3. Las fechas se guardan en TIMESTAMP y se pueden filtrar por rango
+4. El estado de incidencias es controlado mediante ENUM para mantener integridad
+5. Se usan ON DELETE CASCADE para mantener referencial integrity
+6. Se recomienda crear backups periódicamente
+7. Los índices mejoran la velocidad de búsqueda por usuario, estado y fecha
+8. Se pueden agregar más campos según necesidad (fotos, archivos, etc)
+9. La tabla historial_incidencias permite auditoría de cambios de estado
+10. Se pueden extender las categorías según necesidad
+
+================================================================================

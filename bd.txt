@@ -1,0 +1,186 @@
+docker run -d --sistema_incidencias mysql_test -e MYSQL_ROOT_PASSWORD=admin123 -p 3307:3308 mysql:8
+
+
+docker exec -it id de la imagen bash
+
+MySQL -uroot -p
+
+admin123
+
+
+CREATE TABLE configuracion (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  proximo_matricula_estudiante INT DEFAULT 2026001,
+  proximo_matricula_docente INT DEFAULT 2601,
+  proximo_matricula_mantenimiento INT DEFAULT 3001,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+ 
+-- ==================== TABLA: USUARIOS ====================
+CREATE TABLE usuarios (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  matricula VARCHAR(20) UNIQUE NOT NULL,
+  ci VARCHAR(20) UNIQUE,
+  nombre VARCHAR(100) NOT NULL,
+  apellido VARCHAR(100) NOT NULL,
+  email VARCHAR(120) UNIQUE NOT NULL,
+  numero_celular VARCHAR(15),
+  direccion TEXT,
+  fecha_nacimiento DATE,
+  carrera VARCHAR(100),
+  password VARCHAR(255) NOT NULL,
+  rol ENUM('estudiante', 'docente', 'mantenimiento', 'admin') NOT NULL,
+  id_area_responsable INT,
+  primer_login BOOLEAN DEFAULT TRUE,
+  activo BOOLEAN DEFAULT TRUE,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_matricula (matricula),
+  INDEX idx_ci (ci),
+  INDEX idx_rol (rol),
+  INDEX idx_email (email),
+  INDEX idx_area_responsable (id_area_responsable)
+);
+ 
+-- ==================== TABLA: ÁREAS RESPONSABLES ====================
+CREATE TABLE areas_responsables (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(150) NOT NULL,
+  correo VARCHAR(120) NOT NULL,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_nombre (nombre)
+);
+
+-- usuarios.id_area_responsable solo puede referenciar areas_responsables una vez que esta tabla ya existe
+ALTER TABLE usuarios
+  ADD FOREIGN KEY (id_area_responsable) REFERENCES areas_responsables(id) ON DELETE SET NULL;
+ 
+-- ==================== TABLA: TIPOS DE INCIDENCIA ====================
+CREATE TABLE tipos_incidencia (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  descripcion TEXT,
+  categoria ENUM('informatica', 'sanitario', 'electricidad') NOT NULL,
+  id_area_responsable INT,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_area_responsable) REFERENCES areas_responsables(id),
+  INDEX idx_categoria (categoria),
+  INDEX idx_nombre (nombre)
+);
+ 
+-- ==================== TABLA: UBICACIONES ====================
+CREATE TABLE ubicaciones (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nombre VARCHAR(150) NOT NULL,
+  tipo ENUM('aula', 'laboratorio', 'sanitario') NOT NULL,
+  piso INT NOT NULL,
+  capacidad INT,
+  cantidad_pcs INT DEFAULT 0,
+  cantidad_luces INT DEFAULT 0,
+  cantidad_proyectores INT DEFAULT 0,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_tipo (tipo),
+  INDEX idx_piso (piso),
+  INDEX idx_nombre (nombre)
+);
+ 
+-- ==================== TABLA: INCIDENCIAS ====================
+CREATE TABLE incidencias (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_usuario INT NOT NULL,
+  id_tipo INT NOT NULL,
+  id_ubicacion INT,
+  descripcion TEXT NOT NULL,
+  estado ENUM('pendiente', 'en_revision', 'resuelto') DEFAULT 'pendiente',
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_solucion DATETIME,
+  notas_tecnico TEXT,
+  archivo_evidencia VARCHAR(255),
+  FOREIGN KEY (id_usuario) REFERENCES usuarios(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_tipo) REFERENCES tipos_incidencia(id) ON DELETE RESTRICT,
+  FOREIGN KEY (id_ubicacion) REFERENCES ubicaciones(id) ON DELETE SET NULL,
+  INDEX idx_usuario (id_usuario),
+  INDEX idx_estado (estado),
+  INDEX idx_fecha (fecha_creacion),
+  INDEX idx_tipo (id_tipo)
+);
+ 
+-- ==================== TABLA: ASIGNACIÓN DE INCIDENCIAS ====================
+CREATE TABLE asignaciones_incidencias (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_incidencia INT NOT NULL,
+  id_tecnico INT NOT NULL,
+  id_area_responsable INT NOT NULL,
+  fecha_asignacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  observaciones TEXT,
+  FOREIGN KEY (id_incidencia) REFERENCES incidencias(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_tecnico) REFERENCES usuarios(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_area_responsable) REFERENCES areas_responsables(id) ON DELETE RESTRICT,
+  INDEX idx_incidencia (id_incidencia),
+  INDEX idx_tecnico (id_tecnico),
+  INDEX idx_area (id_area_responsable)
+);
+ 
+-- ==================== TABLA: HISTORIAL ====================
+CREATE TABLE historial_incidencias (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_incidencia INT NOT NULL,
+  estado_anterior ENUM('pendiente', 'en_revision', 'resuelto'),
+  estado_nuevo ENUM('pendiente', 'en_revision', 'resuelto'),
+  id_usuario_cambio INT,
+  comentario TEXT,
+  fecha_cambio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_incidencia) REFERENCES incidencias(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_usuario_cambio) REFERENCES usuarios(id) ON DELETE SET NULL,
+  INDEX idx_incidencia (id_incidencia),
+  INDEX idx_fecha (fecha_cambio)
+);
+
+
+
+-- ==================== INSERTAR CONFIGURACIÓN ====================
+INSERT INTO configuracion (proximo_matricula_estudiante, proximo_matricula_docente) VALUES
+(2026001, 2601);
+ 
+-- ==================== CREAR USUARIO ADMIN INICIAL ====================
+INSERT INTO usuarios (matricula, ci, nombre, apellido, email, numero_celular, direccion, fecha_nacimiento, password, rol, primer_login, activo) VALUES
+('ADM001', '12345678', 'Admin', 'Sistema', 'admin@universidad.edu', '+595981234567', 'Dirección principal', '1980-01-01', 'admin123', 'admin', FALSE, TRUE);
+ 
+-- ==================== INSERTAR ÁREAS RESPONSABLES ====================
+INSERT INTO areas_responsables (nombre, correo) VALUES
+('Área de Informática', 'informatica@universidad.edu'),
+('Área de Mantenimiento', 'mantenimiento@universidad.edu'),
+('Área de Electricidad', 'electricidad@universidad.edu'),
+('Área de Sanitarios', 'sanitarios@universidad.edu');
+ 
+-- ==================== INSERTAR TIPOS DE INCIDENCIA ====================
+INSERT INTO tipos_incidencia (nombre, descripcion, categoria, id_area_responsable) VALUES
+('PC no arranca', 'La computadora no enciende', 'informatica', 1),
+('Sin conexión de internet', 'No hay conexión a la red', 'informatica', 1),
+('Proyector no funciona', 'El proyector no enciende o no proyecta', 'informatica', 1),
+('Monitor dañado', 'Monitor sin imagen o con fallas', 'informatica', 1),
+('Teclado/Ratón defectuoso', 'Periféricos no funcionan correctamente', 'informatica', 1),
+('Sanitario roto', 'Problemas en los sanitarios (inodoro, lavatorio)', 'sanitario', 4),
+('Grifo con fugas', 'Fugas de agua en grifos', 'sanitario', 4),
+('Falta de papel higiénico', 'Falta de suministros en sanitarios', 'sanitario', 4),
+('Sin electricidad', 'Apagón o falta de luz en aula/laboratorio', 'electricidad', 3),
+('Fluorescentes apagados', 'Luces fluorescentes fuera de servicio', 'electricidad', 3),
+('Problemas de iluminación', 'Iluminación insuficiente o defectuosa', 'electricidad', 3),
+('Enchufe dañado', 'Enchufe no funciona o está en mal estado', 'electricidad', 3);
+ 
+-- ==================== INSERTAR UBICACIONES (AULAS) ====================
+INSERT INTO ubicaciones (nombre, tipo, piso, capacidad, cantidad_pcs, cantidad_luces, cantidad_proyectores) VALUES
+('Aula 101', 'aula', 1, 40, 15, 8, 2),
+('Aula 102', 'aula', 1, 40, 0, 8, 1),
+('Aula 103', 'aula', 1, 35, 12, 8, 1),
+('Aula 201', 'aula', 2, 45, 20, 10, 2),
+('Aula 202', 'aula', 2, 40, 15, 8, 1),
+('Aula 301', 'aula', 3, 50, 25, 10, 2),
+('Laboratorio de Informatica', 'laboratorio', 1, 30, 28, 12, 2),
+('Laboratorio de Sistemas', 'laboratorio', 2, 25, 24, 10, 1),
+('Laboratorio de Redes', 'laboratorio', 2, 20, 20, 8, 1);
+ 
+-- ==================== INSERTAR UBICACIONES (SANITARIOS) ====================
+INSERT INTO ubicaciones (nombre, tipo, piso) VALUES
+('Sanitario Piso 1', 'sanitario', 1),
+('Sanitario Piso 2', 'sanitario', 2),
+('Sanitario Piso 3', 'sanitario', 3);

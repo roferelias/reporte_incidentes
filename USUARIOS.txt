@@ -1,0 +1,35 @@
+
+Correo de la Aplicacion: sistemadereportedeincidencias@gmail.com
+
+Contraseña de correo de admin: admin12345*
+
+Contraseña de Aplicacion: isrx uzai whej hedj
+
+El Usuario Admin : ADM001   contraseña: admin123
+
+
+
+---------------------------AREAS RESPONSABLES---------------------------
+Soporte Tecnico - soporteTecnico2@gmail.com
+Matrícula: 3007
+Contraseña:soporte123
+
+Area de Limpieza - arealimpieza@gmail.com
+Matrícula: 3008
+Contraseña:limpieza123
+
+Área de Electricidad - area_electricidad@example.com
+Matrícula: 3009
+Contraseña temporal: electricidad123
+
+---------------------------ESTUDIANTES---------------------------
+
+Matrícula:  2026003
+Contraseña: elias123
+
+Matrícula:  2026005
+Contraseña: carlos123
+
+---------------------------DOCENTES---------------------------
+Matrícula:  2602
+Contraseña: derlis123

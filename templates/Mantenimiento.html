@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mantenimiento - Sistema de Incidencias</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+    <script src="/static/js/login.js"></script>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="navbar-brand"><span>📋</span> SistemaIncidencias</div>
+      <div class="navbar-user">
+        <div class="user-info">
+          <p>MANTENIMIENTO</p>
+          <strong id="userName">Cargando...</strong>
+        </div>
+        <button class="btn-logout" onclick="MantenimientoUI.logout()">
+          Cerrar Sesión
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <ul class="sidebar-menu">
+          <li>
+            <a
+              href="#"
+              onclick="MantenimientoUI.goto('dashboard')"
+              data-page="dashboard"
+              >📊 Dashboard</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="MantenimientoUI.goto('pendientes')"
+              data-page="pendientes"
+              >⏳ Pendientes</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="MantenimientoUI.goto('revision')"
+              data-page="revision"
+              >🔍 En Revisión</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="MantenimientoUI.goto('resueltos')"
+              data-page="resueltos"
+              >✅ Resueltos</a
+            >
+          </li>
+        </ul>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="content">
+        <!-- DASHBOARD -->
+        <div id="dashboard-page">
+          <div class="card">
+            <div class="card-header">
+              <h2>Panel de Mantenimiento</h2>
+              <p>Gestiona los reportes de incidencias</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h3>Reportes Pendientes</h3>
+              <div class="number" id="statPending">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>En Revisión</h3>
+              <div class="number" id="statReview">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>Resueltos</h3>
+              <div class="number" id="statResolved">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENDIENTES -->
+        <div id="pendientes-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Reportes Pendientes ⏳</h2>
+            </div>
+
+            <table class="table" id="reportesPendientes">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tipo</th>
+                  <th>Reportado por</th>
+                  <th>Fecha</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="reportesPendientesTbody"></tbody>
+            </table>
+
+            <p
+              id="sinReportesPendientes"
+              style="text-align: center; color: #999; padding: 30px"
+            >
+              No hay reportes pendientes
+            </p>
+          </div>
+        </div>
+
+        <!-- EN REVISIÓN -->
+        <div id="revision-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Reportes en Revisión 🔍</h2>
+            </div>
+
+            <table class="table" id="reportesRevision">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tipo</th>
+                  <th>Reportado por</th>
+                  <th>Fecha</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="reportesRevisionTbody"></tbody>
+            </table>
+
+            <p
+              id="sinReportesRevision"
+              style="text-align: center; color: #999; padding: 30px"
+            >
+              No hay reportes en revisión
+            </p>
+          </div>
+        </div>
+
+        <!-- RESUELTOS -->
+        <div id="resueltos-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Reportes Resueltos ✅</h2>
+            </div>
+
+            <table class="table" id="reportesResueltos">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tipo</th>
+                  <th>Reportado por</th>
+                  <th>Fecha</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="reportesResolutosTbody"></tbody>
+            </table>
+
+            <p
+              id="sinReportesResueltos"
+              style="text-align: center; color: #999; padding: 30px"
+            >
+              No hay reportes resueltos
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL DETALLE DE REPORTE -->
+    <div id="detalleModal" class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="detalleModalTitle">Detalle del Reporte</h2>
+          <button
+            class="modal-close"
+            onclick="MantenimientoUI.closeDetalleModal()"
+          >
+            ×
+          </button>
+        </div>
+
+        <div id="detalleModalBody" style="padding: 20px 20px 0 20px"></div>
+
+        <div
+          id="detalleModalAcciones"
+          style="display: flex; gap: 10px; padding: 16px 20px 20px 20px"
+        ></div>
+      </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR CAMBIO DE ESTADO -->
+    <div id="confirmarEstadoModal" class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="confirmarEstadoTitulo">Actualizar Estado</h2>
+          <button
+            class="modal-close"
+            onclick="MantenimientoUI.closeConfirmarEstadoModal()"
+          >
+            ×
+          </button>
+        </div>
+
+        <form id="confirmarEstadoForm">
+          <div class="form-group">
+            <label>Notas técnicas (opcional)</label>
+            <textarea
+              id="notasTecnicoInput"
+              rows="4"
+              placeholder="Ej: Se reemplazó el mouse, equipo funcionando correctamente"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Confirmar</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="/static/js/mantenimiento.js"></script>
+  </body>
+</html>

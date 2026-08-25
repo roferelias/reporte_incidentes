@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin - Sistema de Incidencias</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="navbar-brand">Sistema de Reporte de Incidencias</div>
+      <div class="navbar-user">
+        <div class="user-info">
+          <p>ADMINISTRADOR</p>
+          <strong id="userName">Cargando...</strong>
+        </div>
+        <button class="btn-logout" onclick="AdminUI.logout()">
+          Cerrar Sesión
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <ul class="sidebar-menu">
+          <li>
+            <a
+              href="#"
+              onclick="AdminUI.goto('dashboard')"
+              data-page="dashboard"
+              >📊 Dashboard</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="AdminUI.goto('crear-usuario')"
+              data-page="crear-usuario"
+            >
+              👤 Crear Usuario
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="AdminUI.goto('usuarios')" data-page="usuarios"
+              >🗂️ Usuarios</a
+            >
+          </li>
+          <li>
+            <a href="#" onclick="AdminUI.goto('aulas')" data-page="aulas"
+              >🏫 Aulas</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="AdminUI.goto('laboratorios')"
+              data-page="laboratorios"
+              >🔬 Laboratorios</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="AdminUI.goto('sanitarios')"
+              data-page="sanitarios"
+              >🚻 Sanitarios</a
+            >
+          </li>
+          <li>
+            <a href="#" onclick="AdminUI.goto('areas')" data-page="areas"
+              >👥 Áreas Responsables</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="AdminUI.goto('relacion-incidencias')"
+              data-page="relacion-incidencias"
+              >🔗 Relación de Incidencias</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="AdminUI.goto('historial')"
+              data-page="historial"
+              >📅 Historial de Reportes</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="AdminUI.goto('estadisticas')"
+              data-page="estadisticas"
+              >📈 Estadísticas</a
+            >
+          </li>
+        </ul>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="content">
+        <!-- DASHBOARD -->
+        <div id="dashboard-page">
+          <div class="card">
+            <div class="card-header">
+              <h2>Panel Administrativo</h2>
+              <p>Configura los parámetros del sistema</p>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="statsContainer">
+            <div class="stat-card">
+              <h3>Aulas Creadas</h3>
+              <div class="number" id="statAulas">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>Laboratorios</h3>
+              <div class="number" id="statLaboratorios">0</div>
+            </div>
+            <div class="stat-card">
+              <h3>Áreas Responsables</h3>
+              <div class="number" id="statAreas">0</div>
+            </div>
+          </div>
+        </div>
+        <!-- CREAR USUARIO -->
+        <div id="crear-usuario-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Crear Nuevo Usuario</h2>
+              <p>Crea un estudiante o docente con datos de la institución</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <form id="crearUsuarioForm">
+              <!-- SELECTOR ROL -->
+              <div class="form-group">
+                <label>Selecciona Tipo de Usuario</label>
+                <select
+                  id="tipoUsuario"
+                  required
+                  onchange="AdminUI.cambiarTipoUsuario()"
+                >
+                  <option value="">-- Selecciona --</option>
+                  <option value="estudiante">Estudiante</option>
+                  <option value="docente">Docente</option>
+                </select>
+              </div>
+
+              <!-- FILA 1: CI y Nombre -->
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px"
+              >
+                <div class="form-group">
+                  <label>Cédula de Identidad (CI)</label>
+                  <input
+                    type="text"
+                    id="ci"
+                    placeholder="Ej: 1234567"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Nombre</label>
+                  <input
+                    type="text"
+                    id="nombre"
+                    placeholder="Ej: Juan"
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- FILA 2: Apellido y Email -->
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px"
+              >
+                <div class="form-group">
+                  <label>Apellido</label>
+                  <input
+                    type="text"
+                    id="apellido"
+                    placeholder="Ej: Garcia"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input
+                    type="email"
+                    id="email"
+                    placeholder="Ej: juan@universidad.edu"
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- FILA 3: Celular y Dirección -->
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px"
+              >
+                <div class="form-group">
+                  <label>Número de Celular</label>
+                  <input
+                    type="tel"
+                    id="numero_celular"
+                    placeholder="Ej: +595981234567"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Dirección</label>
+                  <input
+                    type="text"
+                    id="direccion"
+                    placeholder="Ej: Calle Principal 123"
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- FILA 4: Fecha Nacimiento y Carrera (solo estudiante) -->
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px"
+              >
+                <div class="form-group">
+                  <label>Fecha de Nacimiento</label>
+                  <input type="date" id="fecha_nacimiento" required />
+                </div>
+                <div class="form-group" id="carreraGroup" style="display: none">
+                  <label id="carreraLabel">Carrera</label>
+                  <input
+                    type="text"
+                    id="carrera"
+                    placeholder="Ej: Ingeniería en Sistemas"
+                  />
+                </div>
+              </div>
+
+              <!-- MENSAJE DE ÉXITO/ERROR -->
+              <div
+                id="crearUsuarioError"
+                class="login-error"
+                style="display: none; margin-top: 15px"
+              ></div>
+              <div
+                id="crearUsuarioExito"
+                style="
+                  background-color: #ccffcc;
+                  color: #27ae60;
+                  padding: 12px;
+                  border-radius: 8px;
+                  border-left: 4px solid #27ae60;
+                  margin: 15px 0;
+                  display: none;
+                "
+              ></div>
+
+              <!-- BOTÓN ENVIAR -->
+              <button
+                type="submit"
+                class="btn btn-primary"
+                style="width: 100%; margin-top: 20px"
+              >
+                Crear Usuario
+              </button>
+            </form>
+
+            <!-- ENLACE A LISTADO COMPLETO -->
+            <p style="text-align: center; margin-top: 40px; color: #999">
+              ¿Querés ver la lista completa de usuarios?
+              <a href="#" onclick="AdminUI.goto('usuarios')">Ir a Usuarios</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- USUARIOS -->
+        <div id="usuarios-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Usuarios del Sistema</h2>
+              <p>Listado completo de estudiantes y docentes registrados</p>
+            </div>
+            <div class="form-group" style="max-width: 280px">
+              <label>Filtrar por rol</label>
+              <select
+                id="filtroRolUsuario"
+                onchange="AdminUI.filtrarUsuarios()"
+              >
+                <option value="todos">Todos</option>
+                <option value="estudiante">Estudiantes</option>
+                <option value="docente">Docentes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="usuariosListContainer">
+              <p style="text-align: center; color: #999; padding: 30px">
+                Cargando usuarios...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AULAS -->
+        <div id="aulas-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Gestión de Aulas</h2>
+              <p>Crea y administra las aulas del sistema</p>
+            </div>
+            <button class="btn btn-primary" onclick="AdminUI.openAulaModal()">
+              + Crear Nueva Aula
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Aulas Registradas</h2></div>
+            <div id="aulasContainer">
+              <p style="text-align: center; color: #999; padding: 30px">
+                Cargando aulas...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LABORATORIOS -->
+        <div id="laboratorios-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Gestión de Laboratorios</h2>
+              <p>Crea y administra los laboratorios del sistema</p>
+            </div>
+            <button
+              class="btn btn-primary"
+              onclick="AdminUI.openLaboratorioModal()"
+            >
+              + Crear Nuevo Laboratorio
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Laboratorios Registrados</h2></div>
+            <div id="laboratoriosContainer">
+              <p style="text-align: center; color: #999; padding: 30px">
+                Cargando laboratorios...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SANITARIOS -->
+        <div id="sanitarios-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Gestión de Sanitarios</h2>
+              <p>Registra los sanitarios por piso</p>
+            </div>
+            <button
+              class="btn btn-primary"
+              onclick="AdminUI.openSanitarioModal()"
+            >
+              + Agregar Sanitario
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Sanitarios Registrados</h2></div>
+            <div id="sanitariosContainer">
+              <p style="text-align: center; color: #999; padding: 30px">
+                Cargando sanitarios...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÁREAS RESPONSABLES -->
+        <div id="areas-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Áreas Responsables</h2>
+              <p>Gestiona las áreas responsables del sistema</p>
+            </div>
+            <button class="btn btn-primary" onclick="AdminUI.openAreaModal()">
+              + Agregar Área Responsable
+            </button>
+          </div>
+
+          <div
+            id="areaExito"
+            class="alert alert-success"
+            style="display: none"
+          ></div>
+
+          <div class="card">
+            <div class="card-header"><h2>Áreas Registradas</h2></div>
+            <div id="areasContainer">
+              <p style="text-align: center; color: #999; padding: 30px">
+                Cargando áreas...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- RELACIÓN DE INCIDENCIAS -->
+        <div id="relacion-incidencias-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Relación de Incidencias</h2>
+              <p>
+                Asigná cada tipo de incidencia al área responsable que debe
+                atenderla. Cuando un estudiante o docente reporte este tipo de
+                incidencia, se va a enrutar automáticamente a esa área.
+              </p>
+            </div>
+            <button class="btn btn-primary" onclick="AdminUI.openTipoModal()">
+              + Nuevo Tipo de Incidencia
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Tipos de Incidencia</h2></div>
+            <div id="tiposIncidenciaContainer">
+              <p style="text-align: center; color: #999; padding: 30px">
+                Cargando tipos de incidencia...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HISTORIAL DE REPORTES -->
+        <div id="historial-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h1
+                style="margin: 0; font-size: 32px; color: var(--azul-principal)"
+              >
+                Historial de Reportes
+              </h1>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 style="margin: 0">Filtros</h3>
+            </div>
+
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                margin-bottom: 20px;
+              "
+            >
+              <div class="form-group">
+                <label>Año</label>
+                <select
+                  id="filtroAno"
+                  onchange="AdminUI.cargarHistorialReportes()"
+                >
+                  <option value="">-- Selecciona año --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Mes</label>
+                <select
+                  id="filtroMes"
+                  onchange="AdminUI.cargarHistorialReportes()"
+                >
+                  <option value="">-- Selecciona mes --</option>
+                  <option value="1">Enero</option>
+                  <option value="2">Febrero</option>
+                  <option value="3">Marzo</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Mayo</option>
+                  <option value="6">Junio</option>
+                  <option value="7">Julio</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Septiembre</option>
+                  <option value="10">Octubre</option>
+                  <option value="11">Noviembre</option>
+                  <option value="12">Diciembre</option>
+                </select>
+              </div>
+            </div>
+
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 15px;
+              "
+            >
+              <div class="form-group">
+                <label>Estado</label>
+                <select
+                  id="filtroEstado"
+                  onchange="AdminUI.cargarHistorialReportes()"
+                >
+                  <option value="">Todos</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="en_revision">En Revisión</option>
+                  <option value="resuelto">Resuelto</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tipo de Incidencia</label>
+                <select
+                  id="filtroTipoHistorial"
+                  onchange="AdminUI.cargarHistorialReportes()"
+                >
+                  <option value="">Todos</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Área Responsable</label>
+                <select
+                  id="filtroAreaHistorial"
+                  onchange="AdminUI.cargarHistorialReportes()"
+                >
+                  <option value="">Todas</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Reportes</h2></div>
+            <div id="historialContainer">
+              <p style="text-align: center; color: #999; padding: 30px">
+                Selecciona un año y mes para ver los reportes
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- ESTADÍSTICAS -->
+        <div id="estadisticas-page" style="display: none">
+          <div class="card">
+            <div class="card-header">
+              <h2>Estadísticas del Sistema</h2>
+              <p>Métricas generales de incidencias y usuarios activos</p>
+            </div>
+          </div>
+
+          <!-- TARJETAS RÁPIDAS -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h3>Pendientes</h3>
+              <div
+                class="number"
+                id="statIncPendientes"
+                style="color: var(--amarillo)"
+              >
+                0
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3>En Revisión</h3>
+              <div class="number" id="statIncRevision" style="color: #3498db">
+                0
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3>Resueltas</h3>
+              <div
+                class="number"
+                id="statIncResueltas"
+                style="color: var(--verde)"
+              >
+                0
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3>Usuarios Activos</h3>
+              <div
+                class="number"
+                id="statUsuariosActivos"
+                style="color: var(--azul-principal)"
+              >
+                0
+              </div>
+            </div>
+          </div>
+
+          <!-- POR TIPO -->
+          <div class="card">
+            <div class="card-header"><h2>Incidencias por Tipo</h2></div>
+            <div id="statPorTipoContainer"></div>
+          </div>
+
+          <!-- POR ÁREA -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Incidencias por Área Responsable</h2>
+            </div>
+            <div id="statPorAreaContainer"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL AULA -->
+    <div id="aulaModal" class="modal-backdrop">
+      <div class="modal-content" style="max-width: 700px">
+        <div class="modal-header">
+          <h2 id="aulaModalTitle">Nueva Aula</h2>
+          <button class="modal-close" onclick="AdminUI.closeAulaModal()">
+            ×
+          </button>
+        </div>
+
+        <form id="aulaForm">
+          <div class="form-group">
+            <label>Nombre del Aula</label>
+            <input
+              type="text"
+              id="aulaName"
+              placeholder="Ej: Aula 101"
+              required
+            />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px">
+            <div class="form-group">
+              <label>Piso</label>
+              <input type="number" id="aulaPiso" min="1" required />
+            </div>
+            <div class="form-group">
+              <label>Capacidad (estudiantes)</label>
+              <input
+                type="number"
+                id="aulaCapacidad"
+                min="1"
+                placeholder="Ej: 40"
+                required
+              />
+            </div>
+          </div>
+
+          <div
+            style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px"
+          >
+            <div class="form-group">
+              <label>Cantidad de PCs</label>
+              <input type="number" id="aulaPCs" min="0" value="0" required />
+            </div>
+            <div class="form-group">
+              <label>Cantidad de Luces</label>
+              <input type="number" id="aulaLuces" min="0" value="0" required />
+            </div>
+            <div class="form-group">
+              <label>Cantidad de Proyectores</label>
+              <input
+                type="number"
+                id="aulaProyectores"
+                min="0"
+                value="0"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 20px"
+          >
+            Guardar Aula
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL LABORATORIO -->
+    <div id="laboratorioModal" class="modal-backdrop">
+      <div class="modal-content" style="max-width: 700px">
+        <div class="modal-header">
+          <h2 id="laboratorioModalTitle">Nuevo Laboratorio</h2>
+          <button class="modal-close" onclick="AdminUI.closeLaboratorioModal()">
+            ×
+          </button>
+        </div>
+
+        <form id="laboratorioForm">
+          <div class="form-group">
+            <label>Nombre del Laboratorio</label>
+            <input
+              type="text"
+              id="laboratorioName"
+              placeholder="Ej: Laboratorio de Informática"
+              required
+            />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px">
+            <div class="form-group">
+              <label>Piso</label>
+              <input type="number" id="laboratorioPiso" min="1" required />
+            </div>
+            <div class="form-group">
+              <label>Capacidad (estudiantes)</label>
+              <input
+                type="number"
+                id="laboratorioCapacidad"
+                min="1"
+                placeholder="Ej: 30"
+                required
+              />
+            </div>
+          </div>
+
+          <div
+            style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px"
+          >
+            <div class="form-group">
+              <label>Cantidad de PCs</label>
+              <input
+                type="number"
+                id="laboratorioPCs"
+                min="0"
+                value="0"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Cantidad de Luces</label>
+              <input
+                type="number"
+                id="laboratorioLuces"
+                min="0"
+                value="0"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Cantidad de Proyectores</label>
+              <input
+                type="number"
+                id="laboratorioProyectores"
+                min="0"
+                value="0"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 20px"
+          >
+            Guardar Laboratorio
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL SANITARIO -->
+    <div id="sanitarioModal" class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="sanitarioModalTitle">Nuevo Sanitario</h2>
+          <button class="modal-close" onclick="AdminUI.closeSanitarioModal()">
+            ×
+          </button>
+        </div>
+
+        <form id="sanitarioForm">
+          <div class="form-group">
+            <label>Piso del Sanitario</label>
+            <input
+              type="number"
+              id="sanitarioPiso"
+              min="1"
+              placeholder="Ej: 1, 2, 3"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 20px"
+          >
+            Guardar Sanitario
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL ÁREA RESPONSABLE -->
+    <div id="areaModal" class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="areaModalTitle">Nueva Área Responsable</h2>
+          <button class="modal-close" onclick="AdminUI.closeAreaModal()">
+            ×
+          </button>
+        </div>
+
+        <form id="areaForm">
+          <div class="form-group">
+            <label>Nombre de Dependencia</label>
+            <input
+              type="text"
+              id="areaNombre"
+              placeholder="Ej: Área de Informática"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Correo Corporativo</label>
+            <input
+              type="email"
+              id="areaCorreo"
+              placeholder="Ej: informatica@universidad.edu"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 20px"
+          >
+            Guardar Área
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL TIPO DE INCIDENCIA -->
+    <div id="tipoModal" class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="tipoModalTitle">Nuevo Tipo de Incidencia</h2>
+          <button class="modal-close" onclick="AdminUI.closeTipoModal()">
+            ×
+          </button>
+        </div>
+
+        <form id="tipoForm">
+          <div class="form-group">
+            <label>Nombre del Tipo de Incidencia</label>
+            <input
+              type="text"
+              id="tipoNombre"
+              placeholder="Ej: PC no arranca"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Descripción (opcional)</label>
+            <input
+              type="text"
+              id="tipoDescripcion"
+              placeholder="Breve descripción del problema"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="tipoCategoria" required>
+              <option value="">-- Selecciona --</option>
+              <option value="informatica">Informática</option>
+              <option value="sanitario">Sanitario</option>
+              <option value="electricidad">Electricidad</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Área Responsable</label>
+            <select id="tipoArea" required>
+              <option value="">-- Selecciona --</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 20px"
+          >
+            Guardar
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR USUARIO -->
+    <div id="editarUsuarioModal" class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="editarUsuarioTitulo">Editar Usuario</h2>
+          <button
+            class="modal-close"
+            onclick="AdminUI.closeEditarUsuarioModal()"
+          >
+            ×
+          </button>
+        </div>
+
+        <form id="editarUsuarioForm">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px">
+            <div class="form-group">
+              <label>Nombre</label>
+              <input type="text" id="editNombre" required />
+            </div>
+            <div class="form-group">
+              <label>Apellido</label>
+              <input type="text" id="editApellido" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="editEmail" required />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px">
+            <div class="form-group">
+              <label>Número de Celular</label>
+              <input type="tel" id="editCelular" />
+            </div>
+            <div class="form-group">
+              <label id="editCarreraLabel">Carrera / Facultad</label>
+              <input type="text" id="editCarrera" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Dirección</label>
+            <input type="text" id="editDireccion" />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            style="width: 100%; margin-top: 20px"
+          >
+            Guardar Cambios
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script src="/static/js/admin.js"></script>
+  </body>
+</html>
